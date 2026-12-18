@@ -85,7 +85,8 @@
     down(e) {
       if (e.target.classList.contains('it-del') || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const node = e.currentTarget, p = getP(node.dataset.id); if (!p) return;
-      e.preventDefault(); e.stopPropagation(); this.select(p.id); node.setPointerCapture(e.pointerId);
+      e.preventDefault(); e.stopPropagation(); const fa = document.activeElement; if (fa && fa !== document.body && fa.blur) fa.blur();   // el teclado (Supr, flechas) pasa al elemento
+      this.select(p.id); node.setPointerCapture(e.pointerId);
       this.drag = { mode: e.target.dataset.corner ? 'resize' : 'move', corner: e.target.dataset.corner, id: p.id, node, sx: e.clientX, sy: e.clientY, orig: { ...p }, moved: false, pid: e.pointerId };
       node.onpointermove = ev => this.move(ev); node.onpointerup = node.onpointercancel = ev => this.up(ev);
     },
