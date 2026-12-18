@@ -1,32 +1,43 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FirmaPDF · Firma documentos en tu navegador</title>
-<meta name="description" content="Firma PDFs directamente en tu navegador. Nada se sube a servidores.">
+<title>ChaplinPDF · Firma y gestiona PDF en tu navegador</title>
+<meta name="description" content="Firma, marca y organiza documentos PDF sin subirlos a ningún servidor.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-view="home" data-tool="sign">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-marks" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></symbol>
+  <symbol id="i-org" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-num" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+</svg>
 
 <header class="topbar">
-  <div class="brand">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    <span>Chaplin<b>PDF</b></span>
-  </div>
+  <a class="brand" id="brand" href="#" title="Ir al inicio">
+    <img src="assets/logo-icon.png" alt="" class="brand-ico">
+    <span class="wm">CHAPLIN<b>.pdf</b></span>
+  </a>
 
-  <div class="tb-group">
+  <div class="tb-group work-only">
     <button class="icon-btn" id="btnUndo" title="Deshacer (Ctrl+Z)" disabled>↶</button>
     <button class="icon-btn" id="btnRedo" title="Rehacer (Ctrl+Y)" disabled>↷</button>
   </div>
-
-  <div class="tb-group">
+  <div class="tb-group work-only">
     <button class="icon-btn" id="btnPrev" title="Página anterior" disabled>‹</button>
     <span class="page-ind"><input id="pageInput" type="number" min="1" value="1" disabled aria-label="Número de página"><span>/</span><span id="pageTotal">0</span></span>
     <button class="icon-btn" id="btnNext" title="Página siguiente" disabled>›</button>
   </div>
-
-  <div class="tb-group">
+  <div class="tb-group work-only">
     <button class="icon-btn" id="btnZoomOut" title="Alejar" disabled>−</button>
     <span class="zoom-label" id="zoomLabel">100%</span>
     <button class="icon-btn" id="btnZoomIn" title="Acercar" disabled>+</button>
@@ -34,96 +45,248 @@
   </div>
 
   <div class="spacer"></div>
-  <button class="btn ghost" id="btnReset" disabled>Nuevo documento</button>
-  <button class="btn primary" id="btnConfirm" disabled>Confirmar y firmar</button>
+  <button class="icon-btn" id="btnTheme" title="Cambiar tema claro/oscuro"><svg class="ic"><use href="#i-moon"/></svg></button>
+  <button class="btn ghost work-only" id="btnReset" disabled>Nuevo documento</button>
+  <button class="btn primary work-only" id="btnConfirm" disabled>Confirmar y descargar</button>
 </header>
 
-<div class="app">
+<!-- ===================== INICIO ===================== -->
+<main class="home" id="home">
+  <section class="hero">
+    <img src="assets/logo-icon.png" alt="Logo de ChaplinPDF" class="hero-ico">
+    <h1 class="wm big">CHAPLIN<b>.pdf</b></h1>
+    <p class="tagline">Firma local de PDF · 100% en tu navegador</p>
+    <label class="drop big" id="homeDrop" tabindex="0">
+      <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
+      <strong>Arrastra un PDF aquí para empezar</strong>
+      <span>o haz clic para elegirlo</span>
+    </label>
+    <button class="resume" id="homeResume" hidden>Continuar con <b id="resumeName"></b> →</button>
+  </section>
+
+  <section class="cards" id="cards" aria-label="Herramientas">
+    <button class="card" data-t="sign"><svg class="ic"><use href="#i-sign"/></svg><h3>Firmar</h3><p>Sube tu firma, límpiala y colócala en una o todas las páginas.</p></button>
+    <button class="card" data-t="marks"><svg class="ic"><use href="#i-marks"/></svg><h3>Texto y marca de agua</h3><p>Añade texto, CONFIDENCIAL, BORRADOR, COPIA y más.</p></button>
+    <button class="card" data-t="find"><svg class="ic"><use href="#i-find"/></svg><h3>Buscar y resaltar</h3><p>Marca una palabra o frase en todas las páginas con colores.</p></button>
+    <button class="card" data-t="org"><svg class="ic"><use href="#i-org"/></svg><h3>Organizar páginas</h3><p>Reordena arrastrando, rota o elimina páginas.</p></button>
+    <button class="card" data-t="merge"><svg class="ic"><use href="#i-merge"/></svg><h3>Unir PDF</h3><p>Combina varios archivos en un solo documento.</p></button>
+    <button class="card" data-t="split"><svg class="ic"><use href="#i-split"/></svg><h3>Dividir PDF</h3><p>Separa por rangos, por páginas o extrae una selección.</p></button>
+    <button class="card" data-t="num"><svg class="ic"><use href="#i-num"/></svg><h3>Numerar páginas</h3><p>Agrega numeración con formato, posición y tamaño.</p></button>
+  </section>
+
+  <p class="privacy-home">🔒 Tus documentos se procesan en este navegador. No se suben, no se guardan y no necesitas registrarte. Las librerías están incluidas en el sitio, sin servicios externos.</p>
+</main>
+
+<!-- ===================== ÁREA DE TRABAJO ===================== -->
+<div class="app" id="work">
   <aside class="sidebar" id="sidebar">
+    <nav class="tabs" id="tabs" aria-label="Herramientas">
+      <button data-t="sign"><svg class="ic"><use href="#i-sign"/></svg>Firmar</button>
+      <button data-t="marks"><svg class="ic"><use href="#i-marks"/></svg>Marcas</button>
+      <button data-t="find"><svg class="ic"><use href="#i-find"/></svg>Buscar</button>
+      <button data-t="org"><svg class="ic"><use href="#i-org"/></svg>Páginas</button>
+      <button data-t="merge"><svg class="ic"><use href="#i-merge"/></svg>Unir</button>
+      <button data-t="split"><svg class="ic"><use href="#i-split"/></svg>Dividir</button>
+      <button data-t="num"><svg class="ic"><use href="#i-num"/></svg>Numerar</button>
+    </nav>
 
-    <section class="sec">
-      <h3><i>1</i>Documento</h3>
-      <label class="drop" id="pdfDrop" tabindex="0">
-        <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
-        <strong>Sube tu PDF</strong>
-        <span>o arrástralo aquí</span>
-      </label>
-      <div class="docinfo" id="docInfo" hidden>
-        <b id="docName"></b>
-        <span id="docMeta"></span>
-      </div>
-    </section>
+    <div class="docinfo" id="docInfo" hidden><b id="docName"></b><span id="docMeta"></span></div>
 
-    <section class="sec">
-      <h3><i>2</i>Tu firma</h3>
-      <label class="drop" id="sigDrop" tabindex="0">
-        <input type="file" id="sigInput" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
-        <strong>Sube una imagen de tu firma</strong>
-        <span>PNG, JPG o JPEG · el fondo se quita solo</span>
-      </label>
-
-      <div id="sigPanel" hidden>
-        <div class="sig-preview checker">
-          <img id="sigPreviewImg" alt="Firma procesada" draggable="true">
-        </div>
-        <p class="hint">Arrastra la firma sobre una página o usa el botón.</p>
-        <p class="warn" id="sigWarn" hidden>No se detectaron trazos. Baja el umbral o usa una foto con más contraste.</p>
-
-        <label class="field">Limpieza de fondo <output id="valThr">30</output>
-          <input type="range" id="optThreshold" min="0" max="100" value="30">
+    <!-- FIRMAR -->
+    <div class="tool" data-t="sign">
+      <section class="sec">
+        <h3><i>1</i>Tu firma</h3>
+        <label class="drop" id="sigDrop" tabindex="0">
+          <input type="file" id="sigInput" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
+          <strong>Sube una imagen de tu firma</strong><span>PNG, JPG o JPEG · el fondo se quita solo</span>
         </label>
-        <label class="field">Nitidez <output id="valSharp">35</output>
-          <input type="range" id="optSharpen" min="0" max="100" value="35">
-        </label>
-        <div class="field">Color de tinta
-          <div class="chips">
-            <label class="chip"><input type="radio" name="ink" value="original" checked><span>Original</span></label>
-            <label class="chip"><input type="radio" name="ink" value="black"><span>Negro</span></label>
-            <label class="chip"><input type="radio" name="ink" value="blue"><span>Azul</span></label>
+        <div id="sigPanel" class="stack" hidden>
+          <div class="sig-preview checker"><img id="sigPreviewImg" alt="Firma procesada" draggable="true"></div>
+          <p class="warn" id="sigWarn" hidden>No se detectaron trazos. Baja la limpieza o usa una foto con más contraste.</p>
+          <label class="field">Limpieza de fondo <output id="valThr">30</output><input type="range" id="optThreshold" min="0" max="100" value="30"></label>
+          <label class="field">Nitidez <output id="valSharp">35</output><input type="range" id="optSharpen" min="0" max="100" value="35"></label>
+          <div class="field">Color de tinta
+            <div class="chips">
+              <label class="chip"><input type="radio" name="ink" value="original" checked><span>Original</span></label>
+              <label class="chip"><input type="radio" name="ink" value="black"><span>Negro</span></label>
+              <label class="chip"><input type="radio" name="ink" value="blue"><span>Azul</span></label>
+            </div>
           </div>
+          <div class="row"><button class="btn ghost small" id="btnChangeSig">Cambiar firma</button><button class="btn ghost small" id="btnRemoveSig">Quitar</button></div>
         </div>
-
+      </section>
+      <section class="sec">
+        <h3><i>2</i>Colocar en el documento</h3>
+        <label class="field">Tamaño <output id="valSigSize">25%</output><input type="range" id="sigSize" min="5" max="80" value="25"></label>
+        <label class="field">Orientación <output id="valSigRot">0°</output><input type="range" id="sigRot" min="-180" max="180" value="0"></label>
         <button class="btn primary block" id="btnAddSig" disabled>Añadir a la página 1</button>
-        <div class="row">
-          <button class="btn ghost small" id="btnChangeSig">Cambiar firma</button>
-          <button class="btn ghost small" id="btnRemoveSig">Quitar</button>
+        <p class="hint">También puedes arrastrar la firma del recuadro hasta una página.</p>
+      </section>
+      <section class="sec">
+        <h3><i>3</i>Firmar varias páginas</h3>
+        <div class="field">Posición<div class="posgrid" id="sigPos" data-pos="br"></div></div>
+        <label class="field">Tamaño <output id="valSigAll">20%</output><input type="range" id="sigAllSize" min="5" max="60" value="20"></label>
+        <div class="field">Páginas<div class="scope" id="sigScope" data-def="all"></div></div>
+        <button class="btn block" id="btnSignAll" disabled>Firmar todas las páginas</button>
+      </section>
+    </div>
+
+    <!-- TEXTO Y MARCA DE AGUA -->
+    <div class="tool" data-t="marks" hidden>
+      <section class="sec">
+        <h3><i>1</i>Texto personalizado</h3>
+        <input type="text" id="txtInput" maxlength="120" placeholder="Escribe el texto…">
+        <label class="field">Tamaño <output id="valTxtSize">18 pt</output><input type="range" id="txtSize" min="8" max="120" value="18"></label>
+        <label class="field inline">Color <input type="color" id="txtColor" value="#14233b"></label>
+        <button class="btn primary block" id="btnAddText" disabled>Añadir texto a la página 1</button>
+      </section>
+      <section class="sec">
+        <h3><i>2</i>Marca de agua</h3>
+        <div class="chips wrap" id="wmPresets">
+          <button class="chip-btn" data-v="CONFIDENCIAL">CONFIDENCIAL</button><button class="chip-btn" data-v="APROBADO">APROBADO</button>
+          <button class="chip-btn" data-v="BORRADOR">BORRADOR</button><button class="chip-btn" data-v="COPIA">COPIA</button>
         </div>
-      </div>
-    </section>
+        <input type="text" id="wmText" maxlength="40" placeholder="O escribe tu propia marca…" value="CONFIDENCIAL">
+        <label class="field">Tamaño <output id="valWmSize">90 pt</output><input type="range" id="wmSize" min="20" max="260" value="90"></label>
+        <label class="field">Orientación <output id="valWmRot">-45°</output><input type="range" id="wmRot" min="-90" max="90" value="-45"></label>
+        <label class="field">Transparencia <output id="valWmOp">25%</output><input type="range" id="wmOp" min="5" max="100" value="25"></label>
+        <label class="field inline">Color <input type="color" id="wmColor" value="#d73438"></label>
+        <div class="field">Posición<div class="posgrid" id="wmPos" data-pos="mc"></div></div>
+        <div class="field">Páginas<div class="scope" id="wmScope" data-def="all"></div></div>
+        <button class="btn primary block" id="btnAddWm" disabled>Añadir marca de agua</button>
+      </section>
+    </div>
 
-    <section class="sec">
-      <h3><i>3</i>Ajustes de la firma</h3>
-      <p class="hint" id="adjustLabel">Valores para nuevas firmas</p>
-      <label class="field">Tamaño <output id="valSize">25%</output>
-        <input type="range" id="rngSize" min="5" max="80" value="25">
-      </label>
-      <label class="field">Orientación <output id="valRot">0°</output>
-        <input type="range" id="rngRot" min="-180" max="180" value="0">
-      </label>
+    <!-- BUSCAR Y RESALTAR -->
+    <div class="tool" data-t="find" hidden>
+      <section class="sec">
+        <h3><i>1</i>Buscar palabra o frase</h3>
+        <input type="text" id="fTerm" maxlength="80" placeholder="Palabra o frase a marcar…">
+        <label class="check"><input type="checkbox" id="fWhole"> Solo palabra completa</label>
+        <button class="btn block" id="btnFind" disabled>Buscar en todas las páginas</button>
+        <div class="found" id="fResult" hidden></div>
+      </section>
+      <section class="sec">
+        <h3><i>2</i>Estilo de marca</h3>
+        <div class="chips wrap">
+          <label class="chip"><input type="radio" name="fmode" value="highlight" checked><span>Resaltar</span></label>
+          <label class="chip"><input type="radio" name="fmode" value="underline"><span>Subrayar</span></label>
+          <label class="chip"><input type="radio" name="fmode" value="strike"><span>Tachar</span></label>
+          <label class="chip"><input type="radio" name="fmode" value="box"><span>Recuadro</span></label>
+        </div>
+        <div class="field">Color<div class="swatches" id="fSwatches"></div></div>
+        <button class="btn primary block" id="btnMarkAll" disabled>Marcar todas las coincidencias</button>
+        <button class="btn ghost block" id="btnMarkManual" disabled>Añadir marca manual en la página 1</button>
+      </section>
+    </div>
+
+    <!-- ORGANIZAR -->
+    <div class="tool" data-t="org" hidden>
+      <section class="sec">
+        <h3><i>1</i>Organizar páginas</h3>
+        <p class="hint">Arrastra las miniaturas para reordenar. Haz clic para seleccionar. Los cambios se aplican al pulsar “Aplicar”.</p>
+        <div class="found" id="orgInfo">—</div>
+        <div class="row"><button class="btn ghost small" id="btnRotL" disabled>↺ Girar</button><button class="btn ghost small" id="btnRotR" disabled>↻ Girar</button></div>
+        <div class="row"><button class="btn ghost small" id="btnOrgAll" disabled>Seleccionar todo</button><button class="btn danger small" id="btnOrgDel" disabled>Eliminar</button></div>
+        <button class="btn primary block" id="btnOrgApply" disabled>Aplicar cambios</button>
+        <button class="btn ghost block" id="btnOrgReset" disabled>Descartar cambios</button>
+      </section>
+    </div>
+
+    <!-- UNIR -->
+    <div class="tool" data-t="merge" hidden>
+      <section class="sec">
+        <h3><i>1</i>Archivos a unir</h3>
+        <label class="drop" id="mergeDrop" tabindex="0">
+          <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden>
+          <strong>Añade dos o más PDF</strong><span>selecciónalos o arrástralos aquí</span>
+        </label>
+        <button class="btn ghost small block" id="btnMergeCur" hidden>Añadir el documento abierto</button>
+        <ol class="mlist" id="mergeList"></ol>
+        <button class="btn primary block" id="btnMerge" disabled>Unir archivos</button>
+        <p class="hint">El resultado se abre aquí para que puedas seguir editándolo o descargarlo.</p>
+      </section>
+    </div>
+
+    <!-- DIVIDIR -->
+    <div class="tool" data-t="split" hidden>
+      <section class="sec">
+        <h3><i>1</i>Dividir o extraer</h3>
+        <label class="field">Modo
+          <select id="splitMode">
+            <option value="ranges">Un archivo por cada rango</option>
+            <option value="each">Una página por archivo</option>
+            <option value="extract">Extraer páginas en un solo archivo</option>
+          </select>
+        </label>
+        <label class="field" id="splitRangeBox">Rangos de páginas
+          <input type="text" id="splitRanges" placeholder="Ej.: 1-3, 5, 8-">
+        </label>
+        <p class="hint" id="splitInfo">Abre un PDF para empezar.</p>
+        <button class="btn primary block" id="btnSplit" disabled>Dividir y descargar</button>
+        <p class="hint">Si hay varios archivos se descargan juntos en un ZIP. Tu documento abierto no cambia.</p>
+      </section>
+    </div>
+
+    <!-- NUMERAR -->
+    <div class="tool" data-t="num" hidden>
+      <section class="sec">
+        <h3><i>1</i>Numeración de páginas</h3>
+        <label class="field">Formato
+          <select id="numFmt">
+            <option value="{n}">1, 2, 3…</option>
+            <option value="{n} / {total}">1 / 10</option>
+            <option value="Página {n} de {total}">Página 1 de 10</option>
+            <option value="- {n} -">- 1 -</option>
+          </select>
+        </label>
+        <div class="field">Posición<div class="posgrid" id="numPos" data-pos="bc" data-mid="0"></div></div>
+        <label class="field">Tamaño <output id="valNumSize">11 pt</output><input type="range" id="numSize" min="7" max="30" value="11"></label>
+        <label class="field">Margen <output id="valNumMargin">28 pt</output><input type="range" id="numMargin" min="10" max="80" value="28"></label>
+        <label class="field inline">Primer número <input type="number" id="numStart" value="1" min="0" max="9999"></label>
+        <label class="field inline">Color <input type="color" id="numColor" value="#333333"></label>
+        <div class="field">Páginas<div class="scope" id="numScope" data-def="all"></div></div>
+        <button class="btn primary block" id="btnNum" disabled>Aplicar numeración</button>
+      </section>
+    </div>
+
+    <!-- ELEMENTO SELECCIONADO -->
+    <section class="sec" id="selPanel" hidden>
+      <h3>Elemento seleccionado <span class="badge" id="selType"></span></h3>
+      <label class="field" data-for="text">Texto<input type="text" id="selText" maxlength="120"></label>
+      <label class="field" data-for="sig text"><span id="selSizeLbl">Tamaño</span> <output id="valSelSize"></output><input type="range" id="selSize"></label>
+      <label class="field" data-for="sig text">Orientación <output id="valSelRot"></output><input type="range" id="selRot" min="-180" max="180"></label>
+      <label class="field" data-for="text hl"><span id="selOpLbl">Opacidad</span> <output id="valSelOp"></output><input type="range" id="selOp" min="5" max="100"></label>
+      <div class="field inline" data-for="text hl">Color <input type="color" id="selColor">
+        <label class="check" data-for="text"><input type="checkbox" id="selBold"> Negrita</label>
+        <select id="selMode" data-for="hl"><option value="highlight">Resaltar</option><option value="underline">Subrayar</option><option value="strike">Tachar</option><option value="box">Recuadro</option></select>
+      </div>
       <div class="row">
-        <button class="btn ghost small" id="btnReplaceSig" disabled>Usar firma actual</button>
-        <button class="btn danger small" id="btnDeleteSig" disabled>Eliminar</button>
+        <button class="btn ghost small" id="btnReplaceSig" data-for="sig">Usar firma actual</button>
+        <button class="btn ghost small" id="btnDup">Duplicar</button>
+        <button class="btn danger small" id="btnDeleteSel">Eliminar</button>
       </div>
     </section>
 
-    <section class="sec">
-      <h3><i>4</i>Firmas colocadas <span class="badge" id="sigCount">0</span></h3>
-      <button class="btn ghost block" id="btnClearAll" disabled>Eliminar todas las firmas</button>
-    </section>
+    <div class="itemsbar" id="itemsBar" hidden>
+      <span><b id="itemCount">0</b> elementos añadidos</span>
+      <button class="btn ghost small" id="btnClearAll" disabled>Quitar todos</button>
+    </div>
 
-    <p class="privacy">Todo se procesa en tu navegador. Ni el PDF ni la firma se envían a ningún servidor.</p>
+    <p class="privacy">🔒 Todo se procesa en tu navegador. Nada se envía ni se guarda.</p>
   </aside>
 
   <main class="viewer" id="viewer">
     <div class="empty" id="emptyState">
-      <label class="drop big" id="pdfDrop2" tabindex="0">
+      <label class="drop big empty-open" id="pdfDrop2" tabindex="0">
         <input type="file" id="pdfInput2" accept="application/pdf,.pdf" hidden>
         <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
-        <strong>Arrastra un PDF aquí</strong>
-        <span>o haz clic para seleccionarlo</span>
+        <strong>Arrastra un PDF aquí</strong><span>o haz clic para seleccionarlo</span>
       </label>
+      <p class="empty-merge hint">Añade tus PDF en el panel izquierdo y pulsa “Unir archivos”.</p>
     </div>
     <div id="pages"></div>
+    <div id="grid" class="grid" hidden></div>
   </main>
 </div>
 
@@ -131,22 +294,27 @@
 <div class="modal" id="modal" aria-hidden="true">
   <div class="modal-card">
     <div class="modal-head">
-      <div><h2>Vista previa del documento firmado</h2><p>Así quedará el PDF. Tu archivo original no se modifica.</p></div>
+      <div><h2>Vista previa del documento final</h2><p>Así quedará el PDF. Tu archivo original no se modifica.</p></div>
       <button class="icon-btn" id="btnCloseModal" title="Cerrar">✕</button>
     </div>
     <div class="modal-body" id="previewScroll"><div id="previewPages"></div></div>
     <div class="modal-foot">
       <button class="btn ghost" id="btnBack">Volver a editar</button>
-      <button class="btn primary" id="btnDownload">Descargar PDF firmado</button>
+      <button class="btn primary" id="btnDownload">Descargar PDF</button>
     </div>
   </div>
 </div>
 
-<div class="busy" id="busy"><div class="spinner"></div><span id="busyMsg">Procesando…</span></div>
-<div class="toasts" id="toasts"></div>
+<div class="busy" id="busy"><div class="spinner"></div><span id="busyMsg">Procesando…</span><div class="bar" hidden><i id="busyBar"></i></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="app.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/overlay.js"></script>
+<script src="js/sign.js"></script>
+<script src="js/marks.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
