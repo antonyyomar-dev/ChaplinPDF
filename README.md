@@ -1,64 +1,59 @@
 # ChaplinPDF
 
-Aplicacion web para colocar una firma sobre documentos PDF y descargar una copia firmada. El PDF y la imagen de la firma se procesan localmente en el navegador; no se suben a ningun servidor.
+![ChaplinPDF](assets/logo-original.png)
 
-## Funciones
+Plataforma web para **firmar y gestionar documentos PDF** sin subirlos a ningún servidor. Todo se procesa en el navegador; las librerías están incluidas en `vendor/`, así que no se contacta con servicios externos.
 
-- Carga de PDF mediante seleccion o arrastre.
-- Vista previa de todas las paginas con navegacion y zoom.
-- Carga de firmas en PNG, JPG o JPEG.
-- Limpieza automatica del fondo, nitidez y cambio de tinta.
-- Colocacion de varias firmas arrastrandolas o mediante el boton.
-- Movimiento con el puntero o las flechas del teclado.
-- Cambio de tamaño, orientacion y reemplazo de firmas.
-- Deshacer y rehacer cambios.
-- Vista previa del resultado y descarga del PDF firmado.
+## Herramientas
 
-## Ejecutar el proyecto
+| Herramienta | Qué hace |
+| --- | --- |
+| **Firmar** | Sube una firma PNG/JPG, elimina el fondo automáticamente, mejora la nitidez y permite cambiar la tinta. Se coloca arrastrando, redimensionando (esquinas, con proporción) y rotando. Incluye **firmar varias páginas** (todas, impares, pares o un rango) con posición y tamaño configurables. |
+| **Texto y marca de agua** | Texto libre y marcas CONFIDENCIAL, APROBADO, BORRADOR, COPIA o personalizadas, con tamaño, orientación, transparencia, color, posición y páginas. |
+| **Buscar y resaltar** | Busca una palabra o frase (sin distinguir mayúsculas ni tildes) y la marca en todas las páginas: resaltar, subrayar, tachar o recuadro, con colores. |
+| **Organizar páginas** | Reordenar arrastrando, rotar y eliminar páginas. |
+| **Unir** | Combina varios PDF en uno, con orden configurable. |
+| **Dividir** | Por rangos, una página por archivo, o extraer páginas. Varios archivos se descargan en un ZIP. |
+| **Numerar páginas** | Formato, posición, tamaño, margen, color, primer número y páginas. |
 
-No requiere instalacion ni compilacion. Se puede servir la carpeta con cualquier servidor HTTP local.
+Además: vista previa antes de descargar, deshacer/rehacer (también de operaciones de páginas), zoom, tema claro/oscuro, indicadores de progreso y mensajes claros de error. Diseño adaptable a computadora, tablet y celular.
+
+## Ejecutar
+
+No requiere instalación ni compilación. Abre `index.html` con doble clic o sirve la carpeta:
 
 ```bash
-python3 -m http.server 8080
+python3 -m http.server 8080   # http://localhost:8080
 ```
 
-Abre `http://localhost:8080` en el navegador.
+## Estructura
 
-## Uso
+```
+index.html        interfaz (inicio con tarjetas + área de trabajo)
+styles.css        estilos y temas
+js/core.js        estado, visor PDF, historial, ZIP, rangos, componentes comunes
+js/overlay.js     capa de elementos (mover/redimensionar/rotar) y exportación con pdf-lib
+js/sign.js        procesado y colocación de firmas
+js/marks.js       texto, marcas de agua y búsqueda/resaltado
+js/pages.js       organizar, unir, dividir y numerar
+js/app.js         navegación, vista previa, descarga, atajos y tema
+vendor/           pdf.js y pdf-lib (locales) y sus licencias
+assets/           logo
+```
 
-1. Sube un PDF.
-2. Sube una imagen de tu firma.
-3. Ajusta la limpieza del fondo, la nitidez y el color si es necesario.
-4. Coloca la firma en una o varias paginas.
-5. Selecciona una firma para moverla, cambiar su tamaño u orientacion.
-6. Pulsa **Confirmar y firmar** y revisa el resultado.
-7. Pulsa **Descargar PDF firmado**.
+## Privacidad
 
-El nombre del archivo descargado sera el original con el sufijo `-firmado.pdf`.
+- El PDF y la firma nunca salen del navegador y no se guardan (solo se recuerda el tema elegido).
+- Al cerrar el documento o la vista previa se liberan los datos en memoria.
+- No necesita registro para descargar el resultado.
 
-## Controles
+## Límites conocidos
 
-| Accion | Control |
-| --- | --- |
-| Deshacer | `Ctrl/Cmd + Z` |
-| Rehacer | `Ctrl/Cmd + Shift + Z` o `Ctrl + Y` |
-| Eliminar firma seleccionada | `Suprimir` o `Retroceso` |
-| Mover firma seleccionada | Flechas del teclado |
-| Mover 10 puntos | `Shift + Flechas` |
-| Zoom | Controles superiores o `Ctrl/Cmd + rueda` |
+- Buscar y resaltar funciona en PDF con texto real; en documentos escaneados usa la marca manual.
+- Los textos y marcas de agua usan fuentes estándar del PDF (letras latinas, tildes, ñ y símbolos comunes; sin emojis).
+- PDF protegidos con contraseña no son compatibles.
+- Comprimir PDF no está incluido por ahora.
 
-## Limites y formatos
+## Atajos
 
-- PDF: hasta 100 MB.
-- Firma: PNG, JPG o JPEG, hasta 15 MB.
-- La imagen se redimensiona automaticamente hasta una dimension maxima de 1400 px.
-- El historial conserva hasta 100 estados.
-- El archivo original no se modifica.
-
-## Tecnologias
-
-- HTML5, CSS y JavaScript sin framework.
-- [PDF.js 3.11.174](https://mozilla.github.io/pdf.js/) para renderizar y visualizar PDF.
-- [pdf-lib 1.17.1](https://pdf-lib.js.org/) para incrustar las firmas y generar el archivo final.
-
-Estas librerias se cargan desde CDN y necesitan conexion a Internet la primera vez que se abre la aplicacion.
+`Ctrl+Z` deshacer · `Ctrl+Y` rehacer · `Supr` eliminar elemento · flechas mover (con `Shift` más rápido) · `Esc` deseleccionar · `Ctrl+rueda` zoom.
