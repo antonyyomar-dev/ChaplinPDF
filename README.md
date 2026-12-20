@@ -57,3 +57,10 @@ assets/           logo
 ## Atajos
 
 `Ctrl+Z` deshacer · `Ctrl+Y` rehacer · `Supr` eliminar elemento · flechas mover (con `Shift` más rápido) · `Esc` deseleccionar · `Ctrl+rueda` zoom.
+
+
+## Sellos y firma modelo
+
+- **Sello o logo propio**: sube tu imagen (PNG/JPG), quita el fondo si quieres y colócala en una o varias páginas con tamaño, giro y opacidad.
+- **Sello de texto** personalizable: APROBADO, RECHAZADO, RECIBIDO, PAGADO, URGENTE, ORIGINAL u otro texto, con color, borde, fecha y subtítulo.
+- **Firmar todas las páginas** copia la configuración (tamaño, giro y posición) de la firma que ya editaste, sin volver al tamaño original. Desmarca la casilla para usar los controles manuales.

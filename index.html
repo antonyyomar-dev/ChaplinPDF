@@ -66,7 +66,7 @@
 
   <section class="cards" id="cards" aria-label="Herramientas">
     <button class="card" data-t="sign"><svg class="ic"><use href="#i-sign"/></svg><h3>Firmar</h3><p>Sube tu firma, límpiala y colócala en una o todas las páginas.</p></button>
-    <button class="card" data-t="marks"><svg class="ic"><use href="#i-marks"/></svg><h3>Texto y marca de agua</h3><p>Añade texto, CONFIDENCIAL, BORRADOR, COPIA y más.</p></button>
+    <button class="card" data-t="marks"><svg class="ic"><use href="#i-marks"/></svg><h3>Texto, sellos y marcas</h3><p>Añade texto, tu sello o logo, y marcas CONFIDENCIAL, BORRADOR, COPIA.</p></button>
     <button class="card" data-t="find"><svg class="ic"><use href="#i-find"/></svg><h3>Buscar y resaltar</h3><p>Marca una palabra o frase en todas las páginas con colores.</p></button>
     <button class="card" data-t="org"><svg class="ic"><use href="#i-org"/></svg><h3>Organizar páginas</h3><p>Reordena arrastrando, rota o elimina páginas.</p></button>
     <button class="card" data-t="merge"><svg class="ic"><use href="#i-merge"/></svg><h3>Unir PDF</h3><p>Combina varios archivos en un solo documento.</p></button>
@@ -127,6 +127,7 @@
         <div class="field">Posición<div class="posgrid" id="sigPos" data-pos="br"></div></div>
         <label class="field">Tamaño <output id="valSigAll">20%</output><input type="range" id="sigAllSize" min="5" max="60" value="20"></label>
         <div class="field">Páginas<div class="scope" id="sigScope" data-def="all"></div></div>
+        <label class="check model" id="sigModelBox" hidden><input type="checkbox" id="sigUseModel" checked> <span id="sigModelInfo"></span></label>
         <button class="btn block" id="btnSignAll" disabled>Firmar todas las páginas</button>
       </section>
     </div>
@@ -141,7 +142,46 @@
         <button class="btn primary block" id="btnAddText" disabled>Añadir texto a la página 1</button>
       </section>
       <section class="sec">
-        <h3><i>2</i>Marca de agua</h3>
+        <h3><i>2</i>Sello o logo propio</h3>
+        <label class="drop" id="imgDrop" tabindex="0">
+          <input type="file" id="imgInput" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
+          <strong>Sube tu sello o logo</strong><span>PNG, JPG o JPEG · el fondo se quita solo</span>
+        </label>
+        <div id="imgPanel" class="stack" hidden>
+          <div class="sig-preview checker"><img id="imgPreview" alt="Sello procesado"></div>
+          <p class="warn" id="imgWarn" hidden>No se detectó contenido. Baja la limpieza o desmarca «Quitar el fondo».</p>
+          <label class="check"><input type="checkbox" id="imgNoBg" checked> Quitar el fondo automáticamente</label>
+          <label class="field">Limpieza de fondo <output id="valImgThr">30</output><input type="range" id="imgThr" min="0" max="100" value="30"></label>
+          <label class="field">Tamaño <output id="valImgSize">20%</output><input type="range" id="imgSize" min="3" max="80" value="20"></label>
+          <label class="field">Orientación <output id="valImgRot">0°</output><input type="range" id="imgRot" min="-180" max="180" value="0"></label>
+          <label class="field">Opacidad <output id="valImgOp">100%</output><input type="range" id="imgOp" min="10" max="100" value="100"></label>
+          <div class="field">Posición<div class="posgrid" id="imgPos" data-pos="br"></div></div>
+          <div class="field">Páginas<div class="scope" id="imgScope" data-def="cur"></div></div>
+          <button class="btn primary block" id="btnAddImg" disabled>Añadir sello</button>
+          <div class="row"><button class="btn ghost small" id="btnChangeImg">Cambiar imagen</button><button class="btn ghost small" id="btnRemoveImg">Quitar</button></div>
+        </div>
+      </section>
+      <section class="sec">
+        <h3><i>3</i>Sello de texto</h3>
+        <div class="chips wrap" id="stPresets">
+          <button class="chip-btn" data-v="APROBADO" data-c="#1f9d55">APROBADO</button><button class="chip-btn" data-v="RECHAZADO" data-c="#d73438">RECHAZADO</button>
+          <button class="chip-btn" data-v="RECIBIDO" data-c="#0a7ea8">RECIBIDO</button><button class="chip-btn" data-v="PAGADO" data-c="#1f9d55">PAGADO</button>
+          <button class="chip-btn" data-v="URGENTE" data-c="#e07b00">URGENTE</button><button class="chip-btn" data-v="ORIGINAL" data-c="#192b3e">ORIGINAL</button>
+        </div>
+        <input type="text" id="stText" maxlength="30" placeholder="Texto del sello…" value="APROBADO">
+        <input type="text" id="stSub" maxlength="40" placeholder="Texto secundario (opcional)">
+        <label class="check"><input type="checkbox" id="stDate" checked> Añadir la fecha de hoy</label>
+        <label class="field">Tamaño <output id="valStSize">28 pt</output><input type="range" id="stSize" min="10" max="90" value="28"></label>
+        <label class="field">Orientación <output id="valStRot">-12°</output><input type="range" id="stRot" min="-90" max="90" value="-12"></label>
+        <label class="field">Opacidad <output id="valStOp">90%</output><input type="range" id="stOp" min="10" max="100" value="90"></label>
+        <div class="field inline">Color <input type="color" id="stColor" value="#1f9d55">
+          <select id="stBorder" style="width:auto;flex:1"><option value="single">Borde simple</option><option value="double">Borde doble</option><option value="none">Sin borde</option></select></div>
+        <div class="field">Posición<div class="posgrid" id="stPos" data-pos="mc"></div></div>
+        <div class="field">Páginas<div class="scope" id="stScope" data-def="cur"></div></div>
+        <button class="btn primary block" id="btnAddStamp" disabled>Añadir sello</button>
+      </section>
+      <section class="sec">
+        <h3><i>4</i>Marca de agua</h3>
         <div class="chips wrap" id="wmPresets">
           <button class="chip-btn" data-v="CONFIDENCIAL">CONFIDENCIAL</button><button class="chip-btn" data-v="APROBADO">APROBADO</button>
           <button class="chip-btn" data-v="BORRADOR">BORRADOR</button><button class="chip-btn" data-v="COPIA">COPIA</button>
@@ -253,11 +293,13 @@
     <!-- ELEMENTO SELECCIONADO -->
     <section class="sec" id="selPanel" hidden>
       <h3>Elemento seleccionado <span class="badge" id="selType"></span></h3>
-      <label class="field" data-for="text">Texto<input type="text" id="selText" maxlength="120"></label>
-      <label class="field" data-for="sig text"><span id="selSizeLbl">Tamaño</span> <output id="valSelSize"></output><input type="range" id="selSize"></label>
-      <label class="field" data-for="sig text">Orientación <output id="valSelRot"></output><input type="range" id="selRot" min="-180" max="180"></label>
-      <label class="field" data-for="text hl"><span id="selOpLbl">Opacidad</span> <output id="valSelOp"></output><input type="range" id="selOp" min="5" max="100"></label>
-      <div class="field inline" data-for="text hl">Color <input type="color" id="selColor">
+      <label class="field" data-for="text stamp">Texto<input type="text" id="selText" maxlength="120"></label>
+      <label class="field" data-for="stamp">Texto secundario<input type="text" id="selSub" maxlength="40"></label>
+      <label class="field" data-for="sig img text stamp"><span id="selSizeLbl">Tamaño</span> <output id="valSelSize"></output><input type="range" id="selSize"></label>
+      <label class="field" data-for="sig img text stamp">Orientación <output id="valSelRot"></output><input type="range" id="selRot" min="-180" max="180"></label>
+      <label class="field" data-for="text hl stamp img"><span id="selOpLbl">Opacidad</span> <output id="valSelOp"></output><input type="range" id="selOp" min="5" max="100"></label>
+      <div class="field inline" data-for="text hl stamp">Color <input type="color" id="selColor">
+        <select id="selBorder" data-for="stamp"><option value="single">Borde simple</option><option value="double">Borde doble</option><option value="none">Sin borde</option></select>
         <label class="check" data-for="text"><input type="checkbox" id="selBold"> Negrita</label>
         <select id="selMode" data-for="hl"><option value="highlight">Resaltar</option><option value="underline">Subrayar</option><option value="strike">Tachar</option><option value="box">Recuadro</option></select>
       </div>

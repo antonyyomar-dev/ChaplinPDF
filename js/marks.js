@@ -3,7 +3,7 @@
    Texto personalizado, marcas de agua y búsqueda/resaltado de palabras.
    ========================================================================== */
 (() => {
-  const { $, $$, mk, S, Toast, Editor, on, busy, tick, posXY, scopePages, fontsReady, makeText, clean, goTo } = CP;
+  const { $, $$, mk, S, Toast, Editor, on, busy, tick, posXY, scopePages, fontsReady, makeText, makeStamp, clean, goTo } = CP;
   const bindOut = (id, out, suf) => $(id).addEventListener('input', e => $(out).textContent = e.target.value + suf);
   bindOut('#txtSize', '#valTxtSize', ' pt'); bindOut('#wmSize', '#valWmSize', ' pt'); bindOut('#wmRot', '#valWmRot', '°'); bindOut('#wmOp', '#valWmOp', '%');
 
@@ -16,6 +16,62 @@
     const c = Editor.viewCenter(page); it.x = c.x - it.w / 2; it.y = c.y - it.h / 2; Editor.addItems([it]); $('#txtInput').value = '';
   };
   $('#txtInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#btnAddText').disabled) $('#btnAddText').click(); });
+
+  /* ---------- Sello o logo propio (imagen) ---------- */
+  const IMG = { raw: null, canvas: null, id: null, url: '' };
+  const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('No se pudo leer la imagen.')); i.src = url; });
+  function imgProcess() {
+    if (!IMG.raw) return; let c;
+    if ($('#imgNoBg').checked) c = CP.SigProc.process(IMG.raw, { threshold: +$('#imgThr').value, sharpen: 0, ink: 'original' });
+    else { const sc = Math.min(1, CP.CFG.sigMaxDim / Math.max(IMG.raw.naturalWidth, IMG.raw.naturalHeight)); c = mk('canvas'); c.width = Math.max(1, Math.round(IMG.raw.naturalWidth * sc)); c.height = Math.max(1, Math.round(IMG.raw.naturalHeight * sc)); c.getContext('2d').drawImage(IMG.raw, 0, 0, c.width, c.height); }
+    $('#imgWarn').hidden = !!c; IMG.canvas = c; IMG.id = null;
+    if (c) { IMG.url = c.toDataURL('image/png'); $('#imgPreview').src = IMG.url; } CP.emit('ui');
+  }
+  const imgId = () => { if (!IMG.canvas) return null; if (!IMG.id) { IMG.id = CP.uid(); S.sigs.set(IMG.id, { url: IMG.url, ratio: IMG.canvas.height / IMG.canvas.width }); } return IMG.id; };
+  async function loadImgFile(file) {
+    if (!file) return;
+    if (!/\.(png|jpe?g)$/i.test(file.name) && !/^image\/(png|jpeg)$/.test(file.type)) return Toast.show('Formato no compatible: usa PNG, JPG o JPEG.', 'error');
+    if (file.size > CP.CFG.maxImgMB * 1048576) return Toast.show(`La imagen supera ${CP.CFG.maxImgMB} MB.`, 'error');
+    const h = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (!(h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47) && !(h[0] === 0xff && h[1] === 0xd8)) return Toast.show('El archivo no es una imagen PNG/JPG válida.', 'error');
+    const url = URL.createObjectURL(file);
+    try { IMG.raw = await loadImg(url); } catch (e) { return Toast.show(e.message, 'error'); } finally { URL.revokeObjectURL(url); }
+    // Si la imagen ya tiene transparencia se respeta; si tiene fondo, se quita
+    const t = mk('canvas'); t.width = t.height = 64; const tc = t.getContext('2d', { willReadFrequently: true }); tc.drawImage(IMG.raw, 0, 0, 64, 64);
+    const d = tc.getImageData(0, 0, 64, 64).data; let alpha = false; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { alpha = true; break; }
+    $('#imgNoBg').checked = !alpha; imgProcess(); if (!IMG.canvas) Toast.show('No se detectó contenido en la imagen.', 'warn');
+  }
+  CP.setupDrop($('#imgDrop'), $('#imgInput'), f => loadImgFile(f[0]));
+  $('#btnChangeImg').onclick = () => $('#imgInput').click();
+  $('#btnRemoveImg').onclick = () => { IMG.raw = null; IMG.canvas = null; IMG.id = null; CP.emit('ui'); };
+  $('#imgNoBg').onchange = imgProcess; $('#imgThr').addEventListener('input', e => { $('#valImgThr').textContent = e.target.value; clearTimeout(IMG.t); IMG.t = setTimeout(imgProcess, 40); });
+  bindOut('#imgSize', '#valImgSize', '%'); bindOut('#imgRot', '#valImgRot', '°'); bindOut('#imgOp', '#valImgOp', '%');
+  $('#btnAddImg').onclick = () => {
+    const id = imgId(); if (!id) return Toast.show('Primero sube tu sello o logo.', 'warn');
+    let pages; try { pages = scopePages($('#imgScope')); } catch (e) { return Toast.show(e.message, 'error'); }
+    const pos = $('#imgPos').dataset.pos, pct = +$('#imgSize').value, ratio = S.sigs.get(id).ratio;
+    const items = pages.map(n => { const d = S.dims[n - 1], w = d.w * pct / 100, h = w * ratio, { x, y } = posXY(pos, d, w, h, Math.min(d.w, d.h) * 0.05); return { type: 'img', page: n, sigId: id, x, y, w, h, rot: +$('#imgRot').value, opacity: +$('#imgOp').value / 100 }; });
+    Editor.addItems(items, { select: items.length === 1 }); Toast.show(`Sello añadido en ${items.length} página(s). Puedes moverlo, girarlo o cambiar su tamaño y opacidad.`, 'success');
+  };
+  on('ui', () => { $('#imgPanel').hidden = !IMG.raw; $('#imgDrop').hidden = !!IMG.raw; $('#btnAddImg').disabled = !(S.doc && IMG.canvas); $('#btnAddImg').textContent = pagesLabel(); });
+  const pagesLabel = () => 'Añadir sello';
+
+  /* ---------- Sello de texto ---------- */
+  bindOut('#stSize', '#valStSize', ' pt'); bindOut('#stRot', '#valStRot', '°'); bindOut('#stOp', '#valStOp', '%');
+  const markPreset = () => $$('#stPresets .chip-btn').forEach(x => x.classList.toggle('on', x.dataset.v === $('#stText').value.trim().toUpperCase()));
+  $$('#stPresets .chip-btn').forEach(b => b.onclick = () => { $('#stText').value = b.dataset.v; $('#stColor').value = b.dataset.c; markPreset(); });
+  $('#stText').addEventListener('input', markPreset); markPreset();
+  $('#btnAddStamp').onclick = async () => {
+    await fontsReady; let pages; try { pages = scopePages($('#stScope')); } catch (e) { return Toast.show(e.message, 'error'); }
+    const date = new Date().toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' }), pos = $('#stPos').dataset.pos;
+    const sub = [$('#stSub').value.trim(), $('#stDate').checked ? date : ''].filter(Boolean).join(' · ');
+    const items = pages.map(n => {
+      const d = S.dims[n - 1], it = makeStamp({ page: n, text: $('#stText').value.trim(), sub, size: +$('#stSize').value, color: $('#stColor').value, opacity: +$('#stOp').value / 100, rot: +$('#stRot').value, border: $('#stBorder').value });
+      const { x, y } = posXY(pos, d, it.w, it.h, Math.min(d.w, d.h) * 0.08); it.x = x; it.y = y; return it;
+    });
+    if (!items.length || !items[0].text.trim()) return Toast.show('Escribe el texto del sello.', 'warn');
+    Editor.addItems(items, { select: items.length === 1 }); Toast.show(`Sello añadido en ${items.length} página(s). Puedes moverlo, girarlo o cambiar su tamaño y color.`, 'success');
+  };
 
   /* ---------- Marca de agua ---------- */
   $$('#wmPresets .chip-btn').forEach(b => b.onclick = () => { $('#wmText').value = b.dataset.v; $$('#wmPresets .chip-btn').forEach(x => x.classList.toggle('on', x === b)); });
@@ -109,7 +165,7 @@
   on('doc', () => { textCache.clear(); matches = []; $('#fResult').hidden = true; $('#btnMarkAll').disabled = true; });
   on('ui', () => {
     const doc = !!S.doc;
-    $('#btnAddText').disabled = !doc; $('#btnAddText').textContent = `Añadir texto a la página ${S.current}`; $('#btnAddWm').disabled = !doc;
+    $('#btnAddText').disabled = !doc; $('#btnAddText').textContent = `Añadir texto a la página ${S.current}`; $('#btnAddWm').disabled = !doc; $('#btnAddStamp').disabled = !doc;
     $('#btnFind').disabled = !doc || !$('#fTerm').value.trim(); $('#btnMarkManual').disabled = !doc; $('#btnMarkManual').textContent = `Añadir marca manual en la página ${S.current}`;
   });
 })();

@@ -116,12 +116,22 @@
     const page = S.current, w = S.dims[page - 1].w * (+$('#sigSize').value) / 100, c = Editor.viewCenter(page), h = w * S.sigs.get(id).ratio;
     Editor.addItems([sigItem(id, page, c.x - w / 2, c.y - h / 2, w, +$('#sigRot').value)]);
   };
+  // Modelo para «Firmar todas las páginas»: la firma seleccionada o, si no hay, la última que se editó
+  const modelSig = () => { const s = CP.sel(); if (s && s.type === 'sig') return s; const l = CP.getP(S.lastSigId); return l && l.type === 'sig' ? l : null; };
   $('#btnSignAll').onclick = () => {
-    const id = ensureSig(); if (!id) return Toast.show('Primero sube tu firma.', 'warn');
     let pages; try { pages = CP.scopePages($('#sigScope')); } catch (e) { return Toast.show(e.message, 'error'); }
-    const pos = $('#sigPos').dataset.pos, pct = +$('#sigAllSize').value, rot = +$('#sigRot').value;
-    Editor.addItems(pages.map(n => { const d = S.dims[n - 1], w = d.w * pct / 100, h = w * S.sigs.get(id).ratio, { x, y } = CP.posXY(pos, d, w, h, d.w * 0.05); return sigItem(id, n, x, y, w, rot); }), { select: false });
-    Toast.show(`Firma añadida en ${pages.length} página(s). Puedes ajustar cada una antes de confirmar.`, 'success');
+    const tpl = $('#sigUseModel').checked ? modelSig() : null, id = tpl ? tpl.sigId : ensureSig(); if (!id) return Toast.show('Primero sube tu firma.', 'warn');
+    const pos = $('#sigPos').dataset.pos, pct = +$('#sigAllSize').value, td = tpl && S.dims[tpl.page - 1];
+    if (tpl) pages = pages.filter(n => n !== tpl.page);   // la página del modelo ya tiene su firma
+    Editor.addItems(pages.map(n => {
+      const d = S.dims[n - 1];
+      if (tpl) {   // misma firma, mismo tamaño relativo, mismo giro y misma posición que el modelo
+        const w = d.w * tpl.w / td.w, h = w * tpl.h / tpl.w, cx = d.w * (tpl.x + tpl.w / 2) / td.w, cy = d.h * (tpl.y + tpl.h / 2) / td.h;
+        return sigItem(id, n, cx - w / 2, cy - h / 2, w, tpl.rot);
+      }
+      const w = d.w * pct / 100, h = w * S.sigs.get(id).ratio, { x, y } = CP.posXY(pos, d, w, h, d.w * 0.05); return sigItem(id, n, x, y, w, +$('#sigRot').value);
+    }), { select: false });
+    Toast.show(tpl ? `Se copió la firma de la página ${tpl.page} (mismo tamaño, giro y posición) a ${pages.length} página(s).` : `Firma añadida en ${pages.length} página(s). Puedes ajustar cada una antes de confirmar.`, 'success');
   };
   $('#btnReplaceSig').onclick = () => {
     const p = CP.sel(), id = ensureSig(); if (!p || p.type !== 'sig') return; if (!id) return Toast.show('Sube la nueva firma primero.', 'warn');
@@ -141,10 +151,13 @@
     Editor.addItems([sigItem(id, page, (e.clientX - r.left) / S.scale - w / 2, (e.clientY - r.top) / S.scale - h / 2, w, +$('#sigRot').value)]);
   });
 
-  on('ui', () => {
+  const refreshModel = () => {
     const ok = !!S.doc && !!S.proc;
-    $('#btnAddSig').disabled = !ok; $('#btnSignAll').disabled = !ok; $('#btnAddSig').textContent = `Añadir a la página ${S.current}`;
+    $('#btnAddSig').disabled = !ok; $('#btnSignAll').disabled = !(S.doc && (S.proc || modelSig())); $('#btnAddSig').textContent = `Añadir a la página ${S.current}`;
     $('#sigPanel').hidden = !S.raw; $('#sigDrop').hidden = !!S.raw;
-  });
-  CP.ensureSig = ensureSig;
+    const t = S.doc && modelSig(), d = t && S.dims[t.page - 1]; $('#sigModelBox').hidden = !d;
+    if (d) $('#sigModelInfo').textContent = `Copiar la firma de la pág. ${t.page} (${Math.round(t.w / d.w * 100)}%, ${Math.round(t.rot)}°, misma posición)`;
+  };
+  on('ui', refreshModel); on('render', refreshModel); on('sel', refreshModel);
+  CP.ensureSig = ensureSig; CP.SigProc = SigProc;
 })();
