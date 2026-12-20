@@ -180,6 +180,13 @@ body:not(.has-doc) #pages,body[data-tool=org] #pages{display:none}
 .it[data-mode=underline] .hlbox::after,.it[data-mode=strike] .hlbox::after{content:"";position:absolute;left:0;right:0;height:var(--t);background:var(--c);opacity:var(--o)}
 .it[data-mode=underline] .hlbox::after{top:calc(92% - var(--t) / 2)}
 .it[data-mode=strike] .hlbox::after{top:calc(52% - var(--t) / 2)}
+.it-stamp{box-sizing:border-box;border:var(--bt,2px) solid var(--c)}
+.it-stamp[data-border=none]{border-color:transparent}
+.it-stamp[data-border=double]::before{content:"";position:absolute;inset:var(--gap);border:var(--bt) solid var(--c);pointer-events:none}
+.st-in{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;pointer-events:none;user-select:none}
+.it-stamp .t,.it-stamp .ts{display:block;white-space:nowrap}
+.it-stamp .ts:empty{display:none}
+.check.model{align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--accent-soft);border:1px solid rgba(14,158,196,.3);line-height:1.35}
 .it .handle,.it .it-del{display:none}
 .it.selected .handle{display:block;position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--accent);border-radius:50%;touch-action:none}
 .it.selected .handle::after{content:"";position:absolute;inset:-9px}
